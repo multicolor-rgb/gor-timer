@@ -28,7 +28,7 @@ w terminalu, bez `sudo` i bez plików konfiguracyjnych.
 - **Pomodoro** — automatyczne przejścia praca → przerwa → praca, długa przerwa po `N` cyklach
 - **Minutnik** — `10m`, `90s`, `1h30m`, `45` (same cyfry = minuty)
 - **Stoper** — start/pauza, reset, międzyczasy (`l`)
-- **Wielkie cyfry** — automatyczna skala (5 lub 10 linii) zależnie od rozmiaru terminala
+- **Wielkie cyfry** — stylizowany font ANSI Shadow (6 linii), z fallbackiem na zwykły zapis przy bardzo wąskim terminalu
 - **Pasek postępu** i procent, kolor zależny od trybu
 - **Godzina zakończenia** — „koniec o 17:45”
 - **Statystyki** — dzisiejszy i tygodniowy czas skupienia, 7-dniowy wykres, ostatnie sesje
@@ -129,7 +129,7 @@ Format: `epoch<TAB>tryb<TAB>sekundy`. Przerwy i pominięte fazy nie są liczone.
 
 - **Domyślne czasy** — stałe `WORK_SEC`, `BREAK_SEC`, `LONG_SEC`, `CYCLES` na górze pliku
 - **Kolory** — funkcja `palette()`
-- **Wielkość cyfr** — automatyczna; wymusisz rozmiar przez `GOR_TIMER_COLS` / `GOR_TIMER_LINES`:
+- **Font zegara** — funkcja `glyph()` (bitmapy ANSI Shadow); podgląd rozmiaru przez `GOR_TIMER_COLS` / `GOR_TIMER_LINES`:
 
 ```bash
 GOR_TIMER_COLS=120 GOR_TIMER_LINES=40 ./gor-timer.sh --once
@@ -183,7 +183,7 @@ desktop notifications. Runs entirely in the terminal, no `sudo`, no config files
 - **Pomodoro** — automatic work → break → work transitions, long break after `N` cycles
 - **Countdown** — `10m`, `90s`, `1h30m`, `45` (bare numbers = minutes)
 - **Stopwatch** — start/pause, reset, laps (`l`)
-- **Big digits** — automatic scale (5 or 10 lines) based on terminal size
+- **Big digits** — stylized ANSI Shadow font (6 lines), falling back to plain text on very narrow terminals
 - **Progress bar** and percentage, colored per mode
 - **Finish time** — “ends at 17:45”
 - **Stats** — today and all-time focus time, 7-day chart, recent sessions
@@ -283,7 +283,7 @@ Format: `epoch<TAB>mode<TAB>seconds`. Breaks and skipped phases are not counted.
 
 - **Defaults** — `WORK_SEC`, `BREAK_SEC`, `LONG_SEC`, `CYCLES` at the top of the file
 - **Colors** — `palette()`
-- **Digit size** — automatic; force it with `GOR_TIMER_COLS` / `GOR_TIMER_LINES`:
+- **Clock font** — `glyph()` (ANSI Shadow bitmaps); preview sizes with `GOR_TIMER_COLS` / `GOR_TIMER_LINES`:
 
 ```bash
 GOR_TIMER_COLS=120 GOR_TIMER_LINES=40 ./gor-timer.sh --once

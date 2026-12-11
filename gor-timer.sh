@@ -18,7 +18,7 @@
 set -u
 shopt -s extglob
 
-VERSION="1.0"
+VERSION="1.1"
 
 # ------------------------------------------------------------------ domyślne ---
 WORK_SEC=1500        # 25 min
@@ -150,64 +150,58 @@ fmt_dur() {
     fi
 }
 
-# sekundy → "25:00" lub "1:30:00" (→ TIMESTR)
+# sekundy → "25:00" / "90:00" (minuty mogą przekraczać 59) → TIMESTR
 fmt_clock() {
     local s=$1
     ((s < 0)) && s=0
-    if ((s >= 3600)); then
-        printf -v TIMESTR '%d:%02d:%02d' $((s / 3600)) $(((s % 3600) / 60)) $((s % 60))
-    else
-        printf -v TIMESTR '%02d:%02d' $((s / 60)) $((s % 60))
-    fi
+    printf -v TIMESTR '%02d:%02d' $((s / 60)) $((s % 60))
 }
 
 # ------------------------------------------------------------------ cyfry ---
-# 3×5, znaki █; wynik w G0..G4
+# font ANSI Shadow (figlet) — 6 linii, zmienna szerokość
 glyph() {
     case $1 in
-        0) G0='███'; G1='█ █'; G2='█ █'; G3='█ █'; G4='███' ;;
-        1) G0=' █ '; G1='██ '; G2=' █ '; G3=' █ '; G4='███' ;;
-        2) G0='███'; G1='  █'; G2='███'; G3='█  '; G4='███' ;;
-        3) G0='███'; G1='  █'; G2='███'; G3='  █'; G4='███' ;;
-        4) G0='█ █'; G1='█ █'; G2='███'; G3='  █'; G4='  █' ;;
-        5) G0='███'; G1='█  '; G2='███'; G3='  █'; G4='███' ;;
-        6) G0='███'; G1='█  '; G2='███'; G3='█ █'; G4='███' ;;
-        7) G0='███'; G1='  █'; G2='  █'; G3='  █'; G4='  █' ;;
-        8) G0='███'; G1='█ █'; G2='███'; G3='█ █'; G4='███' ;;
-        9) G0='███'; G1='█ █'; G2='███'; G3='  █'; G4='███' ;;
-        :) G0='   '; G1=' █ '; G2='   '; G3=' █ '; G4='   ' ;;
-        *) G0='   '; G1='   '; G2='   '; G3='   '; G4='   ' ;;
+        0)
+            A0=' ██████╗ '; A1='██╔═████╗'; A2='██║██╔██║'; A3='████╔╝██║'; A4='╚██████╔╝'; A5=' ╚═════╝ ' ;;
+        1)
+            A0=' ██╗'; A1='███║'; A2='╚██║'; A3=' ██║'; A4=' ██║'; A5=' ╚═╝' ;;
+        2)
+            A0='██████╗ '; A1='╚════██╗'; A2=' █████╔╝'; A3='██╔═══╝ '; A4='███████╗'; A5='╚══════╝' ;;
+        3)
+            A0='██████╗ '; A1='╚════██╗'; A2=' █████╔╝'; A3=' ╚═══██╗'; A4='██████╔╝'; A5='╚═════╝ ' ;;
+        4)
+            A0='██╗  ██╗'; A1='██║  ██║'; A2='███████║'; A3='╚════██║'; A4='     ██║'; A5='     ╚═╝' ;;
+        5)
+            A0='███████╗'; A1='██╔════╝'; A2='███████╗'; A3='╚════██║'; A4='███████║'; A5='╚══════╝' ;;
+        6)
+            A0=' ██████╗ '; A1='██╔════╝ '; A2='███████╗ '; A3='██╔═══██╗'; A4='╚██████╔╝'; A5=' ╚═════╝ ' ;;
+        7)
+            A0='███████╗'; A1='╚════██║'; A2='    ██╔╝'; A3='   ██╔╝ '; A4='   ██║  '; A5='   ╚═╝  ' ;;
+        8)
+            A0=' █████╗ '; A1='██╔══██╗'; A2='╚█████╔╝'; A3='██╔══██╗'; A4='╚█████╔╝'; A5=' ╚════╝ ' ;;
+        9)
+            A0=' █████╗ '; A1='██╔══██╗'; A2='╚██████║'; A3=' ╚═══██║'; A4=' █████╔╝'; A5=' ╚════╝ ' ;;
+        :)
+            A0='   '; A1='██╗'; A2='╚═╝'; A3='██╗'; A4='╚═╝'; A5='   ' ;;
+        *)
+            A0=''; A1=''; A2=''; A3=''; A4=''; A5='' ;;
     esac
 }
 
-# tekst czasu + skala → BIGLINES (tablica linii)
+# tekst czasu → BIGLINES (6 linii, ANSI Shadow)
 big_digits() {
-    local text=$1 scale=$2 i r ch sep=' '
-    local rows=('' '' '' '' '')
-    ((scale == 2)) && sep='  '
+    local text=$1 i r line fv
+    local -a out=('' '' '' '' '' '')
 
     for ((i = 0; i < ${#text}; i++)); do
-        ch=${text:i:1}
-        glyph "$ch"
-        for r in 0 1 2 3 4; do
-            local g="G$r"
-            local val=${!g}
-            if ((scale == 2)); then
-                val=${val//█/██}
-                val=${val// /  }
-            fi
-            rows[r]+="${val}${sep}"
+        glyph "${text:i:1}"
+        for ((r = 0; r < 6; r++)); do
+            fv="A$r"
+            out[r]+="${!fv} "
         done
     done
 
-    BIGLINES=()
-    local rep
-    for r in 0 1 2 3 4; do
-        local line=${rows[r]%%+([ ])}
-        for ((rep = 0; rep < scale; rep++)); do
-            BIGLINES+=("$line")
-        done
-    done
+    BIGLINES=("${out[@]}")
 }
 
 # --------------------------------------------------------------- dane/statystyki ---
@@ -512,10 +506,11 @@ render() {
     fi
     fmt_clock "$secs"
 
-    # skala wielkich cyfr
-    local tw2=$(( 8 * ${#TIMESTR} - 2 )) scale=1
-    if ((H >= 20 && W >= tw2 + 6)); then scale=2; fi
-    big_digits "$TIMESTR" "$scale"
+    big_digits "$TIMESTR"
+    # na bardzo wąskim terminalu duży font się nie zmieści — zwykły zapis
+    if (( ${#BIGLINES[0]} > W - 2 )); then
+        BIGLINES=("$TIMESTR")
+    fi
 
     # układ pionowy
     local digits_h=${#BIGLINES[@]}
